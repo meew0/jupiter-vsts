@@ -1,0 +1,4 @@
+# K-SPACE preset: Cold Head: Magnet Room
+seq = Cold Head
+listen = 0.5
+room = 0.45

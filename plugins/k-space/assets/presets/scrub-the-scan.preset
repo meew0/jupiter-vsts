@@ -1,0 +1,8 @@
+# K-SPACE preset: Scrub The Scan
+seq = Diffusion EPI
+bandwidth = 0.30789474   # 31 %
+prep = 0.7   # 70 %
+position = 1   # 100 %
+evolve = 0   # 0.00 x
+size = 1.0981059   # 1.10 x
+room = 0.7   # 70 %

@@ -1,0 +1,9 @@
+# K-SPACE preset: Propeller Phaser
+seq = PROPELLER
+pitch_mode = Keyboard
+sync = On
+division = 1/8
+evolve = 3.9999995   # 4.00 x
+slice = 0.39876038   # 40 %
+spoil = 0.40000004   # 40 %
+width = 1   # 100 %

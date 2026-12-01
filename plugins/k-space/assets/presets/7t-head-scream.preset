@@ -1,0 +1,12 @@
+# K-SPACE preset: 7T Head Scream
+seq = Balanced SSFP
+pitch_mode = Keyboard
+octave = 1
+field = 7   # 7.00 T
+bore = Head-only UHF
+slew = 300.3581   # 300 T/m/s
+size = 1.5021175   # 1.50 x
+rattle = 0.3526318   # 35 %
+listen = 0.30131543   # 30 %
+room = 0   # 0 %
+release = 120.00001   # 120 ms

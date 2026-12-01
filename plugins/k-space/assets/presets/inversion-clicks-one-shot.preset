@@ -1,0 +1,9 @@
+# K-SPACE preset: Inversion Clicks (One Shot)
+seq = FLAIR
+tr = 0.20055148   # 0.20 x
+one_shot = On
+ir_part = Inversion
+ir_group = 4
+slew = 199.92725   # 200 T/m/s
+listen = 0.20131569   # 20 %
+room = 0.39868426   # 40 %

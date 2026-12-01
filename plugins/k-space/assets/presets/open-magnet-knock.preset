@@ -1,0 +1,11 @@
+# K-SPACE preset: Open Magnet Knock
+seq = STIR
+octave = -1
+tr = 0.7516734   # 0.75 x
+prep = 0.15394737   # 15 %
+field = 0.3534752   # 0.35 T
+bore = Open low-field
+slew = 29.999998   # 30 T/m/s
+size = 1.4967582   # 1.50 x
+listen = 0.6039472   # 60 %
+gain = 2.8184   # 9.0 dB

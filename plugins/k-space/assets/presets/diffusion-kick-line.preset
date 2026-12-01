@@ -1,0 +1,15 @@
+# K-SPACE preset: Diffusion Kick Line
+seq = Diffusion EPI
+sync = On
+division = 1/8
+train = 0.35   # 35 %
+prep = 0.85394746   # 85 %
+evolve = 7.9999995   # 8.00 x
+phase_on = Off
+read_on = Off
+bore = Wide 70 cm
+size = 1.3724107   # 1.37 x
+damping = 0.24868415   # 25 %
+rattle = 0.25789467   # 26 %
+listen = 0.6618421   # 66 %
+room = 0.5026316   # 50 %

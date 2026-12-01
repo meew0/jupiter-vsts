@@ -1,0 +1,23 @@
+[package]
+name = "jupiter-common"
+version = "0.1.0"
+description = "Code shared by the Jupiter plugins: audio file decoding and small egui helpers"
+license = "ISC"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+symphonia = { workspace = true, optional = true }
+nih_plug = { workspace = true, optional = true }
+nih_plug_egui = { workspace = true, optional = true }
+
+[dev-dependencies]
+hound.workspace = true
+
+[features]
+# Each part is opt-in so a plugin only pulls in what it uses.
+decode = ["dep:symphonia"]
+gui = ["dep:nih_plug", "dep:nih_plug_egui"]
+
+[lints]
+workspace = true

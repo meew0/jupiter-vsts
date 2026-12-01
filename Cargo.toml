@@ -1,0 +1,82 @@
+[workspace]
+resolver = "2"
+members = [
+    "plugins/chaldene",
+    "plugins/isonoe",
+    "plugins/k-space",
+    "plugins/taygete",
+    "crates/jupiter-common",
+    "tools/reopen-test",
+    "xtask",
+]
+# A path dependency with a workspace of its own (for its examples); patched in below.
+exclude = ["vendor/baseview"]
+
+[workspace.package]
+edition = "2021"
+publish = false
+
+# Every plugin takes its dependencies from here so that the whole set is built against the same
+# versions, above all the same nih-plug revision.
+[workspace.dependencies]
+jupiter-common = { path = "crates/jupiter-common" }
+
+# nih-plug at one fixed revision for all plugins. `standalone` is on everywhere; the VST3 export
+# is switched on per plugin by its `vst3` feature (see the README on licensing).
+nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", rev = "de421011f41a6d10fc8c7a6084e4f4dee0143683", default-features = false, features = ["standalone"] }
+nih_plug_egui = { git = "https://github.com/robbert-vdh/nih-plug.git", rev = "de421011f41a6d10fc8c7a6084e4f4dee0143683" }
+nih_plug_xtask = { git = "https://github.com/robbert-vdh/nih-plug.git", rev = "de421011f41a6d10fc8c7a6084e4f4dee0143683" }
+# The revision nih_plug_egui asks for. Patched below with vendor/baseview; a plugin that wants
+# `baseview::set_wants_keyboard` depends on it directly.
+baseview = { git = "https://github.com/RustAudio/baseview.git", rev = "9a0b42c09d712777b2edb4c5e0cb6baf21e988f0" }
+
+symphonia = { version = "0.5", default-features = false, features = ["wav", "aiff", "pcm", "adpcm", "flac", "mp3", "ogg", "vorbis"] }
+rustfft = "6"
+realfft = "3"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bincode = "1"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+rfd = "0.15"
+hound = "3"
+walkdir = "2"
+dirs = "5"
+fastrand = "2"
+md5 = "0.7"
+png = "0.17"
+x11rb = "0.13"
+clap-sys = "0.5"
+libloading = "0.8"
+
+# One lint policy for all crates (each opts in with `[lints] workspace = true`). CI denies clippy's
+# correctness and suspicious groups; the style lints below go against how all four plugins are
+# written on purpose (index loops over parallel buffers in DSP code, drawing helpers that take
+# many plain arguments), so they are off.
+[workspace.lints.rust]
+# Raised inside nih-plug's `nih_export_vst3!` (by vst3-com's `vtable` macro), not in our code.
+semicolon_in_expressions_from_non_local_macros = "allow"
+
+[workspace.lints.clippy]
+needless_range_loop = "allow"
+too_many_arguments = "allow"
+manual_is_multiple_of = "allow"
+type_complexity = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "symbols"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# baseview with fixes to its X11 side, above all the one for editors that stay blank when
+# reopened (see vendor/baseview/PATCHES.md). Replaces every revision of baseview in the build,
+# including the slightly older one nih_plug itself asks for.
+[patch."https://github.com/RustAudio/baseview.git"]
+baseview = { path = "vendor/baseview" }

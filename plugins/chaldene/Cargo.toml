@@ -1,0 +1,37 @@
+[package]
+name = "chaldene"
+version = "0.1.0"
+description = "A spectral synthesiser that charts samples as a playable map of timbres"
+license = "ISC"
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+jupiter-common = { workspace = true, features = ["decode", "gui"] }
+nih_plug.workspace = true
+nih_plug_egui.workspace = true
+rustfft.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+rfd.workspace = true
+hound.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { workspace = true, features = ["xfixes"] }
+
+[features]
+default = ["vst3"]
+# The VST3 export. nih-plug's VST3 bindings (vst3-sys) are GPLv3, so a binary built with this
+# feature is too; build with --no-default-features for a CLAP-only, ISC-licensed one.
+vst3 = ["nih_plug/vst3"]
+# Abort on allocations in the audio callback (debug builds only).
+rt-check = ["nih_plug/assert_process_allocs"]
+
+[lints]
+workspace = true

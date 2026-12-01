@@ -1,0 +1,12 @@
+# Display names of the bundles that `cargo xtask bundle <package>` writes to target/bundled/.
+[chaldene]
+name = "Chaldene"
+
+[isonoe]
+name = "Isonoe"
+
+[kspace]
+name = "K-SPACE"
+
+[taygete]
+name = "Taygete"

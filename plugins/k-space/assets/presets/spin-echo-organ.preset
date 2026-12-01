@@ -1,0 +1,8 @@
+# K-SPACE preset: Spin Echo Organ
+pitch_mode = Keyboard
+train = 1   # 100 %
+slew = 59.99997   # 60 T/m/s
+listen = 0.54526305   # 55 %
+room = 0.7526317   # 75 %
+attack = 20.30868   # 20 ms
+release = 249.99997   # 250 ms

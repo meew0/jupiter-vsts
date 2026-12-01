@@ -1,0 +1,6 @@
+# K-SPACE preset: Control Room
+seq = MP-RAGE
+prep = 0.79868454   # 80 %
+prep_lvl = 1.2520663   # 125 %
+listen = 1   # 100 %
+room = 0.59605265   # 60 %

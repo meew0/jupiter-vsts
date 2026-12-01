@@ -1,0 +1,12 @@
+# K-SPACE preset: Spiral Lasers
+seq = Spiral
+sync = On
+division = 1/16
+train = 0.80131596   # 80 %
+evolve = 3.9999995   # 4.00 x
+slice_on = Off
+spoil_on = Off
+field = 7.000896   # 7.00 T
+bore = Head-only UHF
+slew = 99.5927   # 100 T/m/s
+room = 0.10394736   # 10 %

@@ -1,0 +1,144 @@
+name: CI
+
+# Tests every plugin, then bundles all of them as CLAP and VST3 (plus the standalone apps) for
+# Linux, macOS (universal: Intel and Apple silicon) and Windows. Every system uploads one artifact
+# holding a zip per plugin. A pushed tag starting with `v` also makes a draft GitHub release with
+# all of those zips.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  # Package name, bundle name (as in bundler.toml) and folder under plugins/ of every plugin.
+  PLUGINS: chaldene:Chaldene:chaldene isonoe:Isonoe:isonoe kspace:K-SPACE:k-space taygete:Taygete:taygete
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-22.04, slug: linux-x86_64 }
+          - { name: macOS, os: macos-14, slug: macos-universal }
+          - { name: Windows, os: windows-2022, slug: windows-x86_64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      # What baseview, the OpenGL context and the standalones' audio backends link against.
+      - name: Install system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgl-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev \
+            libxcb1-dev libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      # Universal binaries need the other architecture as well.
+      - name: Add the Intel target
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test all plugins
+        run: cargo test --workspace --release --locked
+
+      # K-SPACE's engine on its own, without the plugin wrapper and the GUI.
+      - name: Test the K-SPACE engine alone
+        run: cargo test -p kspace --release --locked --no-default-features
+
+      - name: Bundle
+        if: runner.os != 'macOS'
+        run: cargo xtask bundle -p chaldene -p isonoe -p kspace -p taygete --release --locked
+
+      - name: Bundle (universal)
+        if: runner.os == 'macOS'
+        run: cargo xtask bundle-universal -p chaldene -p isonoe -p kspace -p taygete --release --locked
+
+      # Not a Developer ID signature (that needs Apple credentials as secrets), but without any
+      # signature at all Apple silicon hosts refuse to load the bundles.
+      - name: Sign ad hoc
+        if: runner.os == 'macOS'
+        run: |
+          for b in target/bundled/*.clap target/bundled/*.vst3; do
+            codesign --force --deep --sign - "$b"
+          done
+
+      # One zip per plugin with its CLAP, its VST3, its standalone and its README. Zipped here
+      # because upload-artifact would lose the executable bits.
+      - name: Package each plugin
+        run: |
+          ls -la target/bundled
+          mkdir -p dist
+          for p in $PLUGINS; do
+            IFS=: read -r pkg name dir <<< "$p"
+            out="$name-${{ matrix.slug }}"
+            mkdir -p "stage/$out"
+            cp -R "target/bundled/$name.clap" "target/bundled/$name.vst3" "plugins/$dir/README.md" "stage/$out/"
+            for extra in LICENSE assets/NOTICE.md; do
+              if [ -f "plugins/$dir/$extra" ]; then cp "plugins/$dir/$extra" "stage/$out/"; fi
+            done
+            for exe in "target/bundled/$name" "target/bundled/$name.exe"; do
+              if [ -f "$exe" ]; then cp "$exe" "stage/$out/"; fi
+            done
+            if [ "$RUNNER_OS" = Windows ]; then
+              (cd stage && 7z a -tzip "../dist/$out.zip" "$out" > /dev/null)
+            else
+              (cd stage && zip -qry "../dist/$out.zip" "$out")
+            fi
+          done
+          ls -la dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugins-${{ matrix.slug }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  lint:
+    name: Clippy
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgl-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev \
+            libxcb1-dev libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      # Style warnings are shown but do not fail the build; see [workspace.lints] in Cargo.toml.
+      - run: cargo clippy --workspace --all-targets --locked -- -D clippy::correctness -D clippy::suspicious
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, lint]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: plugins-*
+          path: dist
+          merge-multiple: true
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --draft --generate-notes

@@ -1,0 +1,16 @@
+/target/
+**/__pycache__/
+
+# Downloaded reference recordings: large, and not ours to redistribute.
+reference/
+
+# IDE settings and scratch files.
+.idea/
+*.iml
+/main.rs
+
+# K-SPACE: rendered audio, working notes of the render critic/artist rounds, and the unpacked
+# licensed textures used by the render script (never commit those).
+plugins/k-space/**/*.wav
+plugins/k-space/assets/render/review/
+plugins/k-space/assets/render/textures/

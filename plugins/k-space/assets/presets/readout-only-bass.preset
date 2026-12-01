@@ -1,0 +1,15 @@
+# K-SPACE preset: Readout Only Bass
+seq = Gradient Echo
+pitch_mode = Keyboard
+octave = -2
+bandwidth = 0   # 0 %
+slice_on = Off
+phase_on = Off
+read = 1.5   # 150 %
+spoil_on = Off
+slew = 40.27768   # 40 T/m/s
+size = 1.6999934   # 1.70 x
+damping = 0.20131585   # 20 %
+rattle = 0.3013158   # 30 %
+release = 80   # 80 ms
+gain = 1.5883021   # 4.0 dB

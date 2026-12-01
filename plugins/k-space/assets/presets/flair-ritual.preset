@@ -1,0 +1,6 @@
+# K-SPACE preset: FLAIR Ritual
+seq = FLAIR
+sync = On
+division = 2 bars
+room = 0.6
+listen = 0.5
