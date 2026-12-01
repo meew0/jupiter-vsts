@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
           - { name: Linux, os: ubuntu-22.04, slug: linux-x86_64 }
-          - { name: macOS, os: macos-14, slug: macos-universal }
+          - { name: macOS, os: macos-15, slug: macos-universal }
           - { name: Windows, os: windows-2022, slug: windows-x86_64 }
     defaults:
       run:
@@ -76,8 +76,9 @@ jobs:
             codesign --force --deep --sign - "$b"
           done
 
-      # One zip per plugin with its CLAP, its VST3, its standalone and its README. Zipped here
-      # because upload-artifact would lose the executable bits.
+      # One zip per plugin with its CLAP, its VST3, its standalone, and its README, licence and
+      # font notices where the repository has them. Zipped here because upload-artifact would
+      # lose the executable bits.
       - name: Package each plugin
         run: |
           ls -la target/bundled
@@ -86,8 +87,8 @@ jobs:
             IFS=: read -r pkg name dir <<< "$p"
             out="$name-${{ matrix.slug }}"
             mkdir -p "stage/$out"
-            cp -R "target/bundled/$name.clap" "target/bundled/$name.vst3" "plugins/$dir/README.md" "stage/$out/"
-            for extra in LICENSE assets/NOTICE.md; do
+            cp -R "target/bundled/$name.clap" "target/bundled/$name.vst3" "stage/$out/"
+            for extra in README.md LICENSE assets/NOTICE.md; do
               if [ -f "plugins/$dir/$extra" ]; then cp "plugins/$dir/$extra" "stage/$out/"; fi
             done
             for exe in "target/bundled/$name" "target/bundled/$name.exe"; do
