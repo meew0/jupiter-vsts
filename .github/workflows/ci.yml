@@ -16,6 +16,12 @@ env:
   CARGO_TERM_COLOR: always
   # Package name, bundle name (as in bundler.toml) and folder under plugins/ of every plugin.
   PLUGINS: chaldene:Chaldene:chaldene isonoe:Isonoe:isonoe kspace:K-SPACE:k-space taygete:Taygete:taygete
+  # What the Linux build links against: X11, XCB and OpenGL for baseview and the editors, ALSA and
+  # JACK for the standalones, and Wayland for rfd's file dialogs (through xdg-desktop-portal).
+  LINUX_PACKAGES: >-
+    libasound2-dev libgl-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev libxcb1-dev
+    libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev libxcb-shape0-dev
+    libxcb-xfixes0-dev libwayland-dev
 
 jobs:
   build:
@@ -34,14 +40,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # What baseview, the OpenGL context and the standalones' audio backends link against.
       - name: Install system packages
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libgl-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev \
-            libxcb1-dev libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev \
-            libxcb-shape0-dev libxcb-xfixes0-dev
+          sudo apt-get install -y $LINUX_PACKAGES
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -116,9 +119,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libasound2-dev libgl-dev libjack-jackd2-dev libx11-dev libx11-xcb-dev \
-            libxcb1-dev libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev \
-            libxcb-shape0-dev libxcb-xfixes0-dev
+          sudo apt-get install -y $LINUX_PACKAGES
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
