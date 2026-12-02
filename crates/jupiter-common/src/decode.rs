@@ -1,13 +1,14 @@
 //! Audio file decoding through symphonia. Every file comes out as two channels of `f32`.
 
 use std::fs::File;
+use std::io::Cursor;
 use std::path::Path;
 
 use symphonia::core::audio::SampleBuffer;
 use symphonia::core::codecs::{DecoderOptions, CODEC_TYPE_NULL};
 use symphonia::core::errors::Error as SymError;
 use symphonia::core::formats::FormatOptions;
-use symphonia::core::io::MediaSourceStream;
+use symphonia::core::io::{MediaSource, MediaSourceStream};
 use symphonia::core::meta::MetadataOptions;
 use symphonia::core::probe::Hint;
 
@@ -93,11 +94,23 @@ impl std::fmt::Display for DecodeError {
 /// off, or the file is rejected (early, using the header, when possible).
 pub fn decode_file(path: &Path, max_seconds: f32, overlong: Overlong) -> Result<SampleData, DecodeError> {
     let file = File::open(path).map_err(|e| DecodeError::Io(e.to_string()))?;
-    let mss = MediaSourceStream::new(Box::new(file), Default::default());
     let mut hint = Hint::new();
     if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
         hint.with_extension(ext);
     }
+    decode(Box::new(file), hint, max_seconds, overlong)
+}
+
+/// Decodes a file held in memory, such as one built into the plugin; `extension` says what kind
+/// it is.
+pub fn decode_bytes(bytes: &'static [u8], extension: &str, max_seconds: f32, overlong: Overlong) -> Result<SampleData, DecodeError> {
+    let mut hint = Hint::new();
+    hint.with_extension(extension);
+    decode(Box::new(Cursor::new(bytes)), hint, max_seconds, overlong)
+}
+
+fn decode(source: Box<dyn MediaSource>, hint: Hint, max_seconds: f32, overlong: Overlong) -> Result<SampleData, DecodeError> {
+    let mss = MediaSourceStream::new(source, Default::default());
     let probed = symphonia::default::get_probe()
         .format(&hint, mss, &FormatOptions::default(), &MetadataOptions::default())
         .map_err(|e| DecodeError::Unsupported(e.to_string()))?;

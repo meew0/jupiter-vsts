@@ -397,70 +397,12 @@ fn overview(data: &SampleData) -> Vec<(f32, f32)> {
         .collect()
 }
 
-/// A small built-in sound, so that a fresh instance has a map to play with: a slowly opening
-/// harmonic tone that climbs through a few notes, with breath and a handful of bell strokes.
+/// A small built-in sound, so that a fresh instance has a map to play with: a recording of
+/// twelve seconds that is part of the plugin.
 pub fn first_light() -> Layer {
-    let sr = 44100.0f32;
-    let n = (sr * 12.0) as usize;
-    let mut l = vec![0f32; n];
-    let mut r = vec![0f32; n];
-    let mut seed = 0x2545f491u32;
-    let mut rnd = move || {
-        seed ^= seed << 13;
-        seed ^= seed >> 17;
-        seed ^= seed << 5;
-        seed as f32 / u32::MAX as f32 * 2.0 - 1.0
-    };
-    let notes = [48.0f32, 55.0, 60.0, 63.0, 67.0, 72.0];
-    let seg = n / notes.len();
-    let mut lp = 0f32;
-    for (ni, note) in notes.iter().enumerate() {
-        let f0 = 440.0 * 2f32.powf((note - 69.0) / 12.0);
-        for i in 0..seg {
-            let t = i as f32 / sr;
-            let u = i as f32 / seg as f32;
-            let env = (u * 12.0).min(1.0) * ((1.0 - u) * 6.0).min(1.0);
-            let open = 0.15 + 0.85 * (u * PI).sin();
-            let (mut a, mut b) = (0f32, 0f32);
-            for h in 1..=24 {
-                let hf = h as f32;
-                if f0 * hf > 16000.0 {
-                    break;
-                }
-                let odd = if h % 2 == 1 { 1.0 } else { 0.25 + 0.75 * (ni as f32 / 5.0) };
-                let g = odd / hf * (-(hf - 1.0) * (1.0 - open) * 0.5).exp();
-                let ph = 2.0 * PI * f0 * hf * t * (1.0 + 0.0004 * hf * (ni as f32 - 2.0));
-                let pan = 0.5 + 0.4 * (hf * 1.7 + ni as f32).sin();
-                a += g * ph.sin() * (1.0 - pan);
-                b += g * (ph + 0.3 * hf).sin() * pan;
-            }
-            let white = rnd();
-            lp += (white - lp) * (0.02 + 0.5 * u * u);
-            let breath = lp * 0.25 * u;
-            let k = ni * seg + i;
-            l[k] = env * (0.5 * a + breath);
-            r[k] = env * (0.5 * b + breath * 0.8);
-        }
-    }
-    // Bell strokes with inharmonic partials.
-    let bells = [(1.0f32, 79.0f32), (3.2, 84.0), (5.1, 91.0), (7.4, 86.0), (9.3, 96.0), (10.6, 77.0)];
-    for (bi, (t0, note)) in bells.iter().enumerate() {
-        let f0 = 440.0 * 2f32.powf((note - 69.0) / 12.0);
-        let start = (t0 * sr) as usize;
-        for i in 0..(sr * 1.4) as usize {
-            if start + i >= n {
-                break;
-            }
-            let t = i as f32 / sr;
-            let mut v = 0f32;
-            for (j, ratio) in [1.0f32, 2.76, 5.4, 8.93].iter().enumerate() {
-                v += (2.0 * PI * f0 * ratio * t).sin() * (-t * (3.0 + 2.5 * j as f32)).exp() / (1.0 + j as f32);
-            }
-            let pan = 0.3 + 0.4 * ((bi * 37 % 10) as f32 / 10.0);
-            l[start + i] += 0.22 * v * (1.0 - pan);
-            r[start + i] += 0.22 * v * pan;
-        }
-    }
-    let data = SampleData { sample_rate: sr, channels: 2, l, r };
+    static FLAC: &[u8] = include_bytes!("../../assets/first-light.flac");
+    // The file is known to decode; should it ever not, the layer is silent rather than missing.
+    let data = decode::decode_bytes(FLAC, "flac", MAX_SECONDS)
+        .unwrap_or_else(|_| SampleData { sample_rate: 44100.0, channels: 2, l: vec![0.0; 4410], r: vec![0.0; 4410] });
     analyse(&data, "", "first light")
 }

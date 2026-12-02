@@ -9,3 +9,8 @@ use jupiter_common::decode::Overlong;
 pub fn decode_file(path: &Path, max_seconds: f32) -> Result<SampleData, DecodeError> {
     jupiter_common::decode::decode_file(path, max_seconds, Overlong::Truncate)
 }
+
+/// Decodes a file held in memory.
+pub fn decode_bytes(bytes: &'static [u8], extension: &str, max_seconds: f32) -> Result<SampleData, DecodeError> {
+    jupiter_common::decode::decode_bytes(bytes, extension, max_seconds, Overlong::Truncate)
+}
