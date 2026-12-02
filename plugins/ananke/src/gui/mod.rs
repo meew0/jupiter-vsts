@@ -32,14 +32,14 @@ const PANELS_BOTTOM: f32 = 706.0;
 const PANEL_WIDTHS: [f32; 5] = [234.0, 200.0, 212.0, 200.0, 190.0];
 
 const LAW_ABOUT: [&str; 8] = [
-    "Whistler: delay falls as 1/√f. Lightning heard through the magnetosphere, and bending waves in ice, plates and bars. Highs first.",
-    "Nose: the whistler law with its gyrofrequency term. One frequency arrives first and both sides trail behind it.",
-    "Pulsar: delay falls as 1/f². A radio pulse through interstellar gas: nearly all of the delay is in the lows.",
+    "Whistler: delay falls with the inverse square root of the frequency, like lightning heard through the magnetosphere, or bending waves in ice",
+    "Nose: the whistler law with a gyrofrequency term; one particular frequency arrives first, with higher and lower ones following afterwards",
+    "Pulsar: delay falls with the inverse square of the frequency, like a radio pulse through interstellar gas: nearly all of the delay is in the lows",
     "Pipe: a waveguide above its cutoff. Everything arrives together except what lies just above the cutoff, which crawls.",
     "Spring: a helical spring below its transition frequency. Lows first, and ever slower towards the transition.",
-    "Swell: delay grows with f, as for waves on deep water. Lows first.",
-    "Even: the same time for every octave. No medium's law, but the musical one.",
-    "Drawn: your own curve. Coming from another law, drawing starts from that law's curve.",
+    "Swell: delay grows with f, like waves on deep water. Lows first.",
+    "Even: delay advances by the same amount for every octave",
+    "Drawn: draw a custom curve on the spectrogram",
 ];
 
 pub struct Gui {
@@ -169,7 +169,7 @@ impl Gui {
             painter.add(Shape::line(points, stroke(2.2, alpha(GOLD, a))));
         }
         let r = text(&painter, pos2(MARGIN + 44.0, 33.0), Align2::LEFT_CENTER, "ANANKE", display(30.0), ICE, 3.0);
-        caps(&painter, pos2(r.max.x + 16.0, 35.0), Align2::LEFT_CENTER, "dispersion line", 9.5, ICE_DIM);
+        // caps(&painter, pos2(r.max.x + 16.0, 35.0), Align2::LEFT_CENTER, "dispersion line", 9.5, ICE_DIM);
         painter.line_segment([pos2(MARGIN, 64.5), pos2(RIGHT, 64.5)], stroke(1.0, alpha(Color32::BLACK, 0.25)));
         painter.line_segment([pos2(MARGIN, 65.5), pos2(RIGHT, 65.5)], stroke(1.0, alpha(ICE, 0.12)));
 
@@ -207,7 +207,7 @@ impl Gui {
 
         // Silence, at once. Ringed in gold while the limiter is holding the level down.
         let limiting = p.limiter.value() && self.shared.limiting() < 0.94;
-        let resp = button(ui, "panic", Rect::from_min_size(pos2(centre + 142.0, 21.0), vec2(58.0, 24.0)), "panic", limiting);
+        let resp = button(ui, "panic", Rect::from_min_size(pos2(centre + 140.0, 22.0), vec2(57.0, 24.0)), "panic", limiting);
         if resp.clicked() {
             self.shared.panic.store(true, std::sync::atomic::Ordering::Relaxed);
         }
@@ -216,14 +216,14 @@ impl Gui {
         // Path or resonator, and the on switch.
         let mode = Rect::from_min_size(pos2(RIGHT - 322.0, 20.0), vec2(204.0, 26.0));
         if let Some(i) = choose(ui, setter, &p.mode, mode, &["Path", "Resonator"], true) {
-            self.hint = ["Path: the line is open. What goes in comes out once, each frequency in its own time, and again for every echo.", "Resonator: the line is short and closed into a loop. It rings at the notes played, with partials set by the curve."][i].to_string();
+            self.hint = ["Path: simulates an open dispersion line, where each frequency is delayed once (and repeated for every echo)", "Resonator: simulates a dispersion line that is closed into a loop, with the size being determined by played MIDI notes, resulting in a resonating string/bell effect"][i].to_string();
         }
         let on = !p.bypass.value();
         let resp = toggle(ui, "active", pos2(RIGHT - 90.0, 33.0), "active", on, true);
         if resp.clicked() {
             set(setter, &p.bypass, on);
         }
-        self.tip(&resp, "Switches the line off without changing the timing: the dry signal stays less than a millisecond late, as the line is.");
+        self.tip(&resp, "Switches the line off without changing the timing");
     }
 
     /// The laws, as a row of names over the chart; the chosen one is underlined in gold.
@@ -266,12 +266,12 @@ impl Gui {
         if delta != 0 {
             p.ui.write().zoom = (zoom as i32 + delta).clamp(0, ZOOMS.len() as i32 - 1) as usize;
         }
-        self.tip(&resp, "How much time the width of the chart shows. It stays put while the distance is turned; use the arrows or the wheel to see more or less.");
+        self.tip(&resp, "Adjust the zoom level of the spectrogram");
         let resp = toggle(ui, "reverse", pos2(RIGHT - 100.0, TABS_Y), "reverse", p.reverse.value(), true);
         if resp.clicked() {
             set(setter, &p.reverse, !p.reverse.value());
         }
-        self.tip(&resp, "Turns the curve round: what arrived first arrives last.");
+        self.tip(&resp, "Reverses the frequency-delay curve in time");
     }
 
     fn travel(&mut self, ui: &mut Ui, p: &AnankeParams, setter: &ParamSetter, s: &Settings, rect: Rect) {
@@ -302,13 +302,13 @@ impl Gui {
             if resp.clicked() {
                 set(setter, &p.anchor_on, !p.anchor_on.value());
             }
-            self.tip(&resp, "Measures the distance at one frequency of your choosing instead of at the last to arrive: that frequency lands exactly on the time set.");
+            self.tip(&resp, "Measures the distance at a particular configurable frequency rather than at the last one to arrive");
             let resp = knob(ui, setter, &p.anchor, pos2(col + 34.0, y + 106.0), 76.0, "at", None, false, p.anchor_on.value() && !counted);
             self.tip(&resp, "The frequency the distance is measured at. It can be dragged on the chart as well.");
         } else {
             heading(&painter, pos2(x + 14.0, y + 20.0), "stiffness", rect.right() - 14.0);
             let resp = big_knob(ui, setter, &p.stiffness, c);
-            self.tip(&resp, "How far the curve pulls the partials apart. At nothing the loop is a plain string with harmonic partials; towards the top a bar, then a bell.");
+            self.tip(&resp, "How far the curve pulls the partials apart. At low stiffness, the loop is a plain string with harmonic partials; at higher stiffness it is a bar or a bell.");
             let col = x + 138.0;
             caption(&painter, pos2(col, y + 52.0), "pitch", true);
             let (delta, resp) = stepper(ui, "pitch", Rect::from_min_size(pos2(col, y + 62.0), vec2(84.0, 24.0)), &note_name(p.pitch.value()), true);
@@ -320,7 +320,7 @@ impl Gui {
             if resp.clicked() {
                 set(setter, &p.gate, !p.gate.value());
             }
-            self.tip(&resp, "Lets the input into the resonator only while a key is held; what is ringing rings out.");
+            self.tip(&resp, "Gate the resonator input by played MIDI notes");
             // The notes in force.
             let names: Vec<String> = s.notes[..s.count].iter().map(|n| note_name(*n as i32)).collect();
             let lit = self.shared.keys_down.load(std::sync::atomic::Ordering::Relaxed);
@@ -341,11 +341,11 @@ impl Gui {
         self.tip(
             &resp,
             match law {
-                Law::Nose => "Where the nose is: the frequency that arrives first.",
-                Law::Pipe => "The cutoff of the pipe: the frequency that arrives last, if at all.",
+                Law::Nose => "The frequency that arrives first",
+                Law::Pipe => "The frequency that arrives last, if at all",
                 Law::Spring => "The transition frequency of the spring, which the sweep slows towards.",
                 Law::Even => "Bends the sweep: more of the time spent in the highs, or in the lows.",
-                _ => "This law has no shape of its own to set.",
+                _ => "No shape parameter can be adjusted for this curve",
             },
         );
         let banded = law != Law::Drawn;
@@ -377,16 +377,16 @@ impl Gui {
         if let Some(i) = choose(ui, setter, &p.steps, Rect::from_min_size(pos2(x + 14.0, y + 42.0), vec2(w, 26.0)), &["Off", "Semi", "Scale", "Oct"], true) {
             self.hint = [
                 "No steps: the curve is smooth.",
-                "Cuts the curve into semitones: everything within a quarter tone of a note arrives with that note.",
-                "Cuts the curve into the notes of the scale: what lies between two of them arrives with the nearer.",
+                "Cuts the curve into semitones; frequencies within a quarter tone of a note arrive with that note",
+                "Cuts the curve into the notes of the scale; frequencies between two notes arrive with the nearer one",
                 "Cuts the curve into octaves, counted from the root.",
             ][i]
                 .to_string();
         }
         let stepped = p.steps.value() != StepsParam::Off;
-        caption(&painter, pos2(x + 16.0, y + 84.0), "each step arrives", stepped);
-        if let Some(i) = choose(ui, setter, &p.spacing, Rect::from_min_size(pos2(x + 14.0, y + 93.0), vec2(w, 26.0)), &["By curve", "In turn"], stepped) {
-            self.hint = ["By curve: each step arrives when the curve says its note does.", "In turn: the steps arrive one after another at equal intervals, in the order the curve gives. The distance becomes the time from one step to the next."][i].to_string();
+        caption(&painter, pos2(x + 16.0, y + 84.0), "arrival", stepped);
+        if let Some(i) = choose(ui, setter, &p.spacing, Rect::from_min_size(pos2(x + 14.0, y + 93.0), vec2(w, 26.0)), &["Curve", "In turn"], stepped) {
+            self.hint = ["The arrival time for each step comes directly from its point in the set curve.", "Steps arrive in equal intervals, with the curve only determining the order. The distance becomes the time from one step to the next."][i].to_string();
         }
         let scaled = p.steps.value() == StepsParam::Scale;
         caption(&painter, pos2(x + 16.0, y + 135.0), "scale", scaled);
@@ -418,7 +418,7 @@ impl Gui {
                 }
             }
             let name = NOTE_NAMES[(p.root.value().rem_euclid(12) as usize + i) % 12];
-            self.tip(&resp, &format!("{name}: click to {} it. This makes the scale a custom one.", if on { "take out" } else { "put in" }));
+            self.tip(&resp, &format!("Click to toggle this note ({name})"));
         }
         let _ = s;
     }
@@ -432,12 +432,12 @@ impl Gui {
         let at = |i: usize| pos2(x + 8.0 + cell * (i as f32 + 0.5), y + 44.0);
         if path {
             let resp = knob(ui, setter, &p.feedback, at(0), cell, "feedback", None, true, true);
-            self.tip(&resp, "How much of what comes out goes round again. Every pass is spread once more, so the echoes of a click are ever longer sweeps. Below zero the sign is turned round.");
+            self.tip(&resp, "How much of the sound that travels along the path reflects at the end. The delay is applied again for every echo. Below zero the sign is turned around.");
             let live = s.feedback.abs() > 0.005;
             let resp = if p.echo_sync.value() { knob(ui, setter, &p.echo_division, at(1), cell, "time", None, false, live) } else { knob(ui, setter, &p.echo, at(1), cell, "time", None, false, live) };
-            self.tip(&resp, "The plain delay before the output goes round again. Short times turn the echo into a comb, and that towards a resonator.");
+            self.tip(&resp, "The plain delay before the output is reflected.");
             let resp = knob(ui, setter, &p.damping, at(2), cell, "damping", None, false, live);
-            self.tip(&resp, "A lowpass in the way round: each echo is duller than the last.");
+            self.tip(&resp, "A lowpass in the reflection path, making each echo duller than the last.");
             let resp = toggle(ui, "echo-sync", pos2(x + 16.0, y + 148.0), "time by tempo", p.echo_sync.value(), live);
             if resp.clicked() {
                 set(setter, &p.echo_sync, !p.echo_sync.value());
@@ -447,9 +447,9 @@ impl Gui {
             let decay = s.decay();
             let shown = format!("{}{}", if s.feedback < 0.0 { "−" } else { "" }, if decay >= 1.0 { format!("{decay:.1} s") } else { format!("{:.0} ms", decay * 1000.0) });
             let resp = knob(ui, setter, &p.feedback, at(0), cell, "decay", Some(&shown), true, true);
-            self.tip(&resp, "How long the notes ring. Below zero the loop is closed with the sign turned round, which leaves only the odd partials, as in a pipe closed at one end.");
+            self.tip(&resp, "How long the notes ring. Below zero the loop is closed with the sign turned around, which leaves only the odd partials, as in a pipe closed at one end.");
             let resp = knob(ui, setter, &p.echo, at(1), cell, "time", None, false, false);
-            self.tip(&resp, "The echo time has no part in the resonator: the loop is as long as the note asks.");
+            self.tip(&resp, "The echo time does not affect the resonator.");
             let resp = knob(ui, setter, &p.damping, at(2), cell, "damping", None, false, true);
             self.tip(&resp, "A lowpass in the loop: the high partials die away sooner.");
         }
