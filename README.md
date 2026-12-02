@@ -19,6 +19,8 @@ It also contains some entirely original plugins:
 
 Code written by Claude (Fable 5.2) with targeted modifications by meew0. All documentation (`README.md` files) is fully human-written.
 
+You can download prebuilt binaries on [nightly.link](https://nightly.link/meew0/jupiter-vsts/workflows/ci/master). For instructions on building the plugins yourself, scroll down.
+
 ## Screenshots
 
 ![Taygete](plugins/taygete/docs/screenshot.png)
