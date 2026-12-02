@@ -6,6 +6,6 @@
   Bailly, SIL Open Font License 1.1 (https://github.com/googlefonts/nunito). Static instances
   (weights 400 and 600) of the variable font.
 
-All three files carry an added `kern` table, written by `tools/kern.py` from the fonts' own GPOS
-pair kerning: egui's text layout reads only that older table. Re-run the script after replacing
+All three files carry an added `kern` table, written by the repository's `tools/kern.py` from the
+fonts' own GPOS pair kerning: egui's text layout reads only that older table. Re-run the script after replacing
 a font.

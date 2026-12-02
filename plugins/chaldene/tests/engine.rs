@@ -52,10 +52,7 @@ fn play(atlas: Arc<Atlas>, p: &BlockParams, note: u8, secs: f32, sr: f32) -> Vec
 fn strongest(x: &[f32], sr: f32) -> (f32, f32) {
     let x = &x[x.len() / 2..];
     let n = x.len();
-    let mut best = (0f32, 0f32);
-    // A coarse scan around the audible range is enough for these tests.
-    let mut f = 50.0f32;
-    while f < 4000.0 {
+    let at = |f: f32| {
         let (mut re, mut im) = (0f32, 0f32);
         for (i, v) in x.iter().enumerate() {
             let w = 0.5 - 0.5 * (TAU * i as f32 / n as f32).cos();
@@ -63,11 +60,27 @@ fn strongest(x: &[f32], sr: f32) -> (f32, f32) {
             re += v * w * a.cos();
             im += v * w * a.sin();
         }
-        let amp = 4.0 * (re * re + im * im).sqrt() / n as f32;
+        4.0 * (re * re + im * im).sqrt() / n as f32
+    };
+    let step = 2f32.powf(1.0 / 96.0);
+    let mut best = (0f32, 0f32);
+    let mut f = 50.0f32;
+    while f < 4000.0 {
+        let amp = at(f);
         if amp > best.0 {
             best = (amp, f);
         }
-        f *= 2f32.powf(1.0 / 96.0);
+        f *= step;
+    }
+    // The scan is coarser than the window is sharp: a component between two of its steps reads
+    // up to a quarter low. Look closely between the steps either side of the best one.
+    let coarse = best.1;
+    for i in -32..=32 {
+        let f = coarse * step.powf(i as f32 / 32.0);
+        let amp = at(f);
+        if amp > best.0 {
+            best = (amp, f);
+        }
     }
     best
 }
@@ -119,10 +132,14 @@ fn layout_is_deterministic_and_in_bounds() {
 fn a_sine_comes_back_as_the_same_sine() {
     let sr = 48000.0;
     let atlas = atlas_of(&[sine(440.0, 0.5, 2.0, sr)]);
-    let out = play(atlas, &defaults(), 60, 1.5, sr);
+    // One slice at a time. Blended neighbours add up to more than one of them, by an amount
+    // that depends on how far apart they lie on the chart, and where every slice is the same
+    // sine those distances are rounding errors that differ from machine to machine.
+    let p = BlockParams { spread: 0.0, ..defaults() };
+    let out = play(atlas, &p, 60, 1.5, sr);
     let (amp, freq) = strongest(&out, sr);
     // Voice gain at full velocity is 0.7.
-    assert!((amp / (0.5 * 0.7) - 1.0).abs() < 0.12, "amplitude {amp}");
+    assert!((amp / (0.5 * 0.7) - 1.0).abs() < 0.05, "amplitude {amp}");
     assert!((freq / 440.0 - 1.0).abs() < 0.008, "frequency {freq}");
 }
 

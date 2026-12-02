@@ -2,6 +2,8 @@
 
 Taygete is a drum sample browser and sequencer that takes in your drum samples, analyzes them, clusters them by similarity (or other configurable parameters) and then lets you explore them and build patterns with them. It is inspired by XLN Audio's XO, but does not take any code from it.
 
+![Taygete](docs/screenshot.png)
+
 ## Controls
 
 By default, the pattern from the built-in sequencer is played. Select **MIDI In** in the top row to switch to MIDI input.
@@ -20,9 +22,13 @@ On the right side of the screen, you can select the parameters by which the samp
 
 ### Sound
 
+![The Sound page](docs/sound.png)
+
 The **Sound** page, selectable above the grid, lets you configure post-processing for each pad, and for the kit as a whole. Hover over a control to see what it does. You can click on the sample waveform to modify it in certain ways.
 
 ### Beat
+
+![The Beat page](docs/beat.png)
 
 The **Beat** page lets you define a drum pattern. Press the Play button (in the top row, to the right of the page selector) to hear the pattern. To the right of that, you can explore various preset patterns.
 
