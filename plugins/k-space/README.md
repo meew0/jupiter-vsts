@@ -1,6 +1,6 @@
 # K-SPACE
 
-K-SPACE is a virtual instrument plugin that emulates the sounds of an MRI scanner, for a hypnotizing, repetitive, buzzy electric sound. It is available as a free VST3 or CLAP plugin for Windows, macOS, and Linux.
+K-SPACE is a virtual instrument plugin that emulates the sounds of an MRI scanner, for a hypnotizing, repetitive, buzzy electric sound.
 
 ![Screenshot](docs/gui.png)
 
