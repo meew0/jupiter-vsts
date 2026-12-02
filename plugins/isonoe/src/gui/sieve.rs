@@ -288,7 +288,7 @@ impl Sieve {
                 x += 7.0;
             }
         }
-        for (pane, name) in [(in_rect, "what comes in"), (out_rect, "what goes out")] {
+        for (pane, name) in [(in_rect, "input"), (out_rect, "output")] {
             let at = pos2(rect.max.x - 8.0, if pane == in_rect { pane.min.y + 6.0 } else { pane.max.y - 6.0 });
             let align = if pane == in_rect { Align2::RIGHT_TOP } else { Align2::RIGHT_BOTTOM };
             let r = text(&p, at, align, name, italic(13.0), Color32::TRANSPARENT, 0.0);

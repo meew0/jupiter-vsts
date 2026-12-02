@@ -142,7 +142,7 @@ impl Gui {
             let painter = ui.painter();
             painter.line_segment([pos2(MARGIN, 700.0), pos2(RIGHT, 700.0)], stroke(1.0, INK));
             if self.hint.is_empty() {
-                line(painter, pos2(MARGIN, 713.0), "Drag a dial up or down; hold Shift for fine steps, double-click for its default.", italic(13.0), INK_FAINT, RIGHT - MARGIN);
+                line(painter, pos2(MARGIN, 713.0), "Drag a dial up or down; hold Shift for fine steps, double-click to reset to default.", italic(13.0), INK_FAINT, RIGHT - MARGIN);
             } else {
                 // Long explanations are set a little smaller rather than cut short.
                 let size = if width_of(painter, &self.hint, italic(13.0)) > RIGHT - MARGIN { 11.5 } else { 13.0 };
@@ -156,7 +156,7 @@ impl Gui {
     fn header(&mut self, ui: &mut Ui, p: &IsonoeParams, setter: &ParamSetter) {
         let painter = ui.painter().clone();
         let r = text(&painter, pos2(MARGIN - 1.0, 31.0), Align2::LEFT_CENTER, "Isonoe", italic(34.0), INK, 0.0);
-        caps(&painter, pos2(r.max.x + 14.0, 37.0), Align2::LEFT_CENTER, "a pitch remapper", 11.5, INK_SOFT);
+        // caps(&painter, pos2(r.max.x + 14.0, 37.0), Align2::LEFT_CENTER, "a pitch remapper", 11.5, INK_SOFT);
         painter.line_segment([pos2(MARGIN, 54.0), pos2(RIGHT, 54.0)], stroke(1.0, INK));
         painter.line_segment([pos2(MARGIN, 57.0), pos2(RIGHT, 57.0)], stroke(1.0, RULE));
 
@@ -200,9 +200,9 @@ impl Gui {
         if resp.clicked() {
             set(setter, &p.bypass, on);
         }
-        self.tip(&resp, "Switches the processing off without changing the timing: the dry signal stays delayed to match.");
+        self.tip(&resp, "Switches the processing off without changing the timing.");
         let s = if latency < 0.05 { "no latency".to_string() } else { format!("{latency:.0} ms latency") };
-        caps(&painter, pos2(RIGHT - 70.0, 33.0), Align2::RIGHT_CENTER, &s, 11.5, INK_SOFT);
+        caps(&painter, pos2(RIGHT - 70.0, 34.0), Align2::RIGHT_CENTER, &s, 11.5, INK_SOFT);
     }
 
     fn open(&mut self, popup: Popup) {
@@ -259,7 +259,7 @@ impl Gui {
                 set(setter, &p.root, class as i32);
             }
             if self.dial_from.is_none() {
-                self.hint = format!("{} — click to switch it as a landing note; drag to another note to send its sounds there (drag away to undo); right-click makes it the root.", NOTE_NAMES[class]);
+                self.hint = format!("{} — click to toggle as a landing note; drag to another note to send its sounds there (drag away to undo); right-click to make it the root.", NOTE_NAMES[class]);
             }
         } else if resp.hovered() {
             self.hint = "The key as a circle. Inked notes are landing notes, the red one is the root; arrows show where the sounds at other notes are sent.".to_string();
@@ -382,14 +382,14 @@ impl Gui {
                 set(setter, &p.scale, (scale.min(CUSTOM_SCALE - 1) as i32 + if scroll < 0.0 { 1 } else { n - 1 }) % n);
             }
         }
-        self.tip(&resp, "The scale. Click for the list, or scroll through it. Editing single notes turns it into Custom.");
+        self.tip(&resp, "The pitch scale onto which frequencies are mapped.");
 
-        caps(&painter, pos2(x0 + 2.0, top + 76.0), Align2::LEFT_CENTER, "midi sets the notes", 11.0, INK_FAINT);
+        caps(&painter, pos2(x0 + 2.0, top + 76.0), Align2::LEFT_CENTER, "midi mode", 11.0, INK_FAINT);
         if let Some(i) = choose(ui, setter, &p.midi_mode, pos2(x0 + 4.0, top + 99.0), 12.5, true) {
             self.hint = [
-                "MIDI off: the key set here applies.",
-                "MIDI scale: the notes you hold name the landing notes, in every octave. Play a chord and everything moves onto it.",
-                "MIDI notes: only the exact notes you hold are landing notes, each with the harmonics set under Timbre. Play the sound like an instrument.",
+                "MIDI off: the key and scale set in this window are used as the frequency targets. MIDI notes are ignored.",
+                "MIDI scale: the played MIDI notes are used as the targets, repeated in every octave.",
+                "MIDI notes: only the exact played notes are used as the targets. Use the Timbre tab to add harmonics.",
             ][i]
                 .to_string();
         }
@@ -397,17 +397,17 @@ impl Gui {
         // ---- Shift ----
         let x0 = 444.0;
         heading(ui, pos2(x0, top), "shift", 628.0);
-        caps(&painter, pos2(x0 + 2.0, top + 26.0), Align2::LEFT_CENTER, "moves what it hears", 11.0, INK_FAINT);
+        caps(&painter, pos2(x0 + 2.0, top + 26.0), Align2::LEFT_CENTER, "source", 11.0, INK_FAINT);
         if let Some(i) = choose(ui, setter, &p.shift, pos2(x0 + 4.0, top + 49.0), 13.0, true) {
             self.hint = [
-                "Shift off: nothing is moved, only the resonators colour the sound. No latency.",
-                "Partials: every partial moves to its own nearest landing note. Works on anything, noise included; chords take on the colour of the key.",
-                "Notes: notes are recognised and moved whole, harmonics and all, so instruments keep their timbre. What is no note is kept, moved or removed (Sound, below).",
+                "Shift off: no frequencies are moved, only the resonators change the sound, if they are active. No latency.",
+                "Partials: every partial moves to its own nearest landing note. Works on anything, noise included; chords take on the color of the key.",
+                "Notes: notes are recognized and moved whole, including harmonics, so instruments keep their timbre.",
             ][i]
                 .to_string();
         }
         let shifting = p.shift.value() != Shift::Off;
-        caps(&painter, pos2(x0 + 2.0, top + 76.0), Align2::LEFT_CENTER, "in frames that are", 11.0, INK_FAINT);
+        caps(&painter, pos2(x0 + 2.0, top + 76.0), Align2::LEFT_CENTER, "frame size", 11.0, INK_FAINT);
         if let Some(i) = choose(ui, setter, &p.quality, pos2(x0 + 4.0, top + 99.0), 11.5, shifting) {
             self.hint = [
                 "Tight: short frames. Crisp attacks and 21 ms latency, but low notes close together blur.",
@@ -444,7 +444,7 @@ impl Gui {
         if resp.clicked() {
             set(setter, &p.limiter, !p.limiter.value());
         }
-        self.tip(&resp, "A safety limiter on the output, for when a resonance takes off.");
+        self.tip(&resp, "A safety limiter on the output.");
     }
 
     fn detail(&mut self, ui: &mut Ui, p: &IsonoeParams, setter: &ParamSetter, map: &PitchMap) {
@@ -537,12 +537,12 @@ impl Gui {
         let col = |i: usize| x0 + step * (i as f32 + 0.5) - 4.0;
         k!(p.reference, col(0), row1, "a =", true, true, "The frequency of A. Set it to the tuning of the material; sounds are judged and placed against it.");
         k!(p.tune, col(1), row1, "offset", true, true, "Moves everything that is remapped off the grid by this much, to match a recording that is itself off.");
-        caps(&painter, pos2(x0 + 2.0, row2 + 10.0), Align2::LEFT_CENTER, "what is no note is", 11.0, if notes { INK_FAINT } else { RULE });
+        caps(&painter, pos2(x0 + 2.0, row2 + 10.0), Align2::LEFT_CENTER, "leftover", 11.0, if notes { INK_FAINT } else { RULE });
         if let Some(i) = choose(ui, setter, &p.leftover, pos2(x0 + 4.0, row2 + 32.0), 12.5, notes) {
             self.hint = [
-                "Keep: in Notes mode, what belongs to no note (drums, breath, noise, attacks) passes untouched.",
-                "Snap: in Notes mode, what belongs to no note is moved partial by partial.",
-                "Mute: in Notes mode, what belongs to no note is removed, leaving only the notes.",
+                "Keep: in Notes mode, frequencies that do not belong to a note (drums, breath, noise, attacks) pass untouched.",
+                "Snap: in Notes mode, frequencies that do not belong to a note are moved partial by partial.",
+                "Mute: in Notes mode, frequencies that do not belong to a note are removed, leaving only the notes.",
             ][i]
                 .to_string();
         }
@@ -550,9 +550,9 @@ impl Gui {
         let x0 = x0 + 2.0 * step + gap;
         heading(ui, pos2(x0, head), "range", RIGHT);
         let col = |i: usize| x0 + step * (i as f32 + 0.5) - 4.0;
-        k!(p.lo, col(0), row1, "low edge", false, true, "Sounds below this are not remapped. The same as the left edge in the chart.");
-        k!(p.hi, col(1), row1, "high edge", false, true, "Sounds above this are not remapped. The same as the right edge in the chart.");
-        caps(&painter, pos2(x0 + 2.0, row2 + 10.0), Align2::LEFT_CENTER, "what is outside it will", 11.0, INK_FAINT);
+        k!(p.lo, col(0), row1, "low edge", false, true, "Sounds below this are not remapped.");
+        k!(p.hi, col(1), row1, "high edge", false, true, "Sounds above this are not remapped.");
+        caps(&painter, pos2(x0 + 2.0, row2 + 10.0), Align2::LEFT_CENTER, "outside", 11.0, INK_FAINT);
         if let Some(i) = choose(ui, setter, &p.outside, pos2(x0 + 4.0, row2 + 32.0), 12.5, true) {
             self.hint = ["Pass: what lies outside the range goes through untouched.", "Mute: what lies outside the range is removed."][i].to_string();
         }
@@ -565,7 +565,7 @@ impl Gui {
         let timbre = Timbre { count: p.harmonics.value() as u8, slope: p.harm_slope.value(), even: p.harm_even.value(), stretch: p.harm_stretch.value(), force: p.harm_force.value() };
         let top = DETAIL.min.y;
 
-        text(&painter, pos2(MARGIN + 216.0, top + 9.0), Align2::LEFT_CENTER, "Each note held stands for a whole tone: the sound is sifted onto its harmonics.", italic(13.0), INK_SOFT, 0.0);
+        text(&painter, pos2(MARGIN + 216.0, top + 9.0), Align2::LEFT_CENTER, "Configure added harmonics in MIDI Notes mode", italic(13.0), INK_SOFT, 0.0);
 
         // The tone as a spectrum: one stroke per harmonic, placed by pitch above the note.
         let chart = Rect::from_min_max(pos2(MARGIN + 6.0, top + 58.0), pos2(650.0, DETAIL.max.y - 24.0));
@@ -575,7 +575,7 @@ impl Gui {
         for octave in 0..=5 {
             let x = x_of(12.0 * octave as f32);
             painter.line_segment([pos2(x, chart.max.y), pos2(x, chart.max.y + 5.0)], stroke(1.0, INK));
-            let name = if octave == 0 { "the note".to_string() } else { format!("{octave} oct. above") };
+            let name = if octave == 0 { "fundamental".to_string() } else { format!("{octave} oct. above") };
             text(&painter, pos2(x + 4.0, chart.max.y + 11.0), Align2::LEFT_CENTER, &name, italic(11.5), INK_FAINT, 0.0);
         }
         for db in [0.0, -12.0, -24.0] {
@@ -609,8 +609,8 @@ impl Gui {
                 self.tip(&resp, $tip);
             }};
         }
-        k!(p.harmonics, col(0), row1, "harmonics", false, "How many harmonics each note has, the note itself included. At 1 everything lands on the note alone; what lies above the last harmonic is removed.");
-        k!(p.harm_slope, col(1), row1, "slope", true, "How fast the harmonics fall away: to the right the tone grows duller, to the left brighter. With strength up, try -6 dB per octave, the balance of a sawtooth.");
+        k!(p.harmonics, col(0), row1, "harmonics", false, "How many harmonics are added, the fundamental itself included.");
+        k!(p.harm_slope, col(1), row1, "slope", true, "How fast the harmonics fall away: to the right the tone grows duller, to the left brighter.");
         k!(p.harm_force, col(2), row1, "strength", false, "How strongly the timbre is pressed onto the sound. At 0 a harmonic only gets what the sound has near it, which is often little; turned up, the harmonics take the levels drawn here whatever the sound is like.");
         k!(p.harm_even, col(0), row2, "even", false, "The level of the even harmonics. Turned down, the tone grows hollow, like a clarinet or a square wave.");
         k!(p.harm_stretch, col(1), row2, "stretch", true, "At 100 % harmonics sit at whole multiples. Above, they are pulled apart like a bell's or a stiff string's; below, pushed together.");
@@ -731,7 +731,7 @@ impl Gui {
         let x0 = 796.0;
         painter.line_segment([pos2(x0 - 16.0, DETAIL.min.y + 6.0), pos2(x0 - 16.0, DETAIL.max.y - 4.0)], stroke(1.0, RULE));
         heading(ui, pos2(x0, top + 14.0), "rules", RIGHT);
-        caps(&painter, pos2(x0 + 2.0, top + 38.0), Align2::LEFT_CENTER, "between two landing notes, go", 11.0, INK_FAINT);
+        caps(&painter, pos2(x0 + 2.0, top + 38.0), Align2::LEFT_CENTER, "between", 11.0, INK_FAINT);
         if let Some(i) = choose(ui, setter, &p.rounding, pos2(x0 + 4.0, top + 60.0), 12.5, true) {
             self.hint = [
                 "Nearest: a sound between two landing notes goes to the closer one.",
@@ -742,7 +742,7 @@ impl Gui {
                 .to_string();
         }
         let midi = p.midi_mode.value() != MidiMode::Off;
-        caps(&painter, pos2(x0 + 2.0, top + 88.0), Align2::LEFT_CENTER, "with no midi key held, be", 11.0, if midi { INK_FAINT } else { RULE });
+        caps(&painter, pos2(x0 + 2.0, top + 88.0), Align2::LEFT_CENTER, "release", 11.0, if midi { INK_FAINT } else { RULE });
         if let Some(i) = choose(ui, setter, &p.midi_idle, pos2(x0 + 4.0, top + 110.0), 12.5, midi) {
             self.hint = [
                 "Key: while no MIDI key is held, the key set on the panel applies.",
