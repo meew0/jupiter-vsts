@@ -2,24 +2,26 @@
 
 # Jupiter plugins
 
-A small collection of DAW plugins, available for Windows, macOS, and Linux in VST3 and CLAP formats.
+A small collection of DAW plugins, available for Linux, Windows, and macOS in VST3 and CLAP formats.
 
 It contains some plugins inspired by existing commercial ones:
 
-- **Taygete**: a drum sample browser and sequencer with a 2D selection map, inspired by XO
-- **Chaldene**: a sample-based spectral synthesis engine that lets you walk along paths in timbre similarity space, inspired by Solstice
-- **Isonoe**: a pitch remapper that draws unpitched audio material onto a configured scale or onto MIDI notes, inspired by PITCHMAP and Chroma
+- [**Taygete**](plugins/taygete/): a drum sample browser and sequencer with a 2D selection map, inspired by XO
+- [**Chaldene**](plugins/chaldene/): a sample-based spectral synthesis engine that lets you walk along paths in timbre similarity space, inspired by Solstice
+- [**Isonoe**](plugins/isonoe/): a pitch remapper that draws unpitched audio material onto a configured scale or onto MIDI notes, inspired by PITCHMAP and Chroma
 
 No reverse engineering was performed for any of these.
 
 It also contains some entirely original plugins:
 
-- **K-SPACE**: a virtual instrument that emulates an MRI scanner by physically simulating the gradient coils
-- **Ananke**: a dispersion line effect, i.e. a frequency curve-based delay, that turns impulses into sweeps in a highly configurable way
+- [**K-SPACE**](plugins/k-space/): a virtual instrument that emulates an MRI scanner by physically simulating the gradient coils
+- [**Ananke**](plugins/ananke/): a dispersion line effect, i.e. a frequency curve-based delay, that turns impulses into sweeps in a highly configurable way
 
 Code written by Claude (Fable 5.2) with targeted modifications by meew0. All documentation (`README.md` files) is fully human-written.
 
-You can download prebuilt binaries on [nightly.link](https://nightly.link/meew0/jupiter-vsts/workflows/ci/master). For instructions on building the plugins yourself, scroll down.
+You can download prebuilt binaries on [nightly.link](https://nightly.link/meew0/jupiter-vsts/workflows/ci/master). The Linux versions were extensively tested; the Windows versions received some basic testing but might still contain bugs. The macOS versions were not tested at all as I don't own an Apple device. You're on your own for that.
+
+For instructions on building the plugins yourself, scroll down.
 
 ## Screenshots
 
