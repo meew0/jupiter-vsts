@@ -8,7 +8,7 @@ if len(sys.argv) < 3: sys.exit(__doc__)
 PLUGIN = sys.argv[1]
 S = os.environ.get('UITEST_DIR', '/tmp/jupiter-uitest/' + PLUGIN)
 # Editor sizes (WIDTH, HEIGHT in each plugin's GUI module), for when the window has no name.
-SIZES = {'chaldene': (1240, 800), 'isonoe': (1060, 726), 'kspace': (1240, 800), 'taygete': (1556, 940)}
+SIZES = {'ananke': (1120, 744), 'chaldene': (1240, 800), 'isonoe': (1060, 726), 'kspace': (1240, 800), 'taygete': (1556, 940)}
 SIZE = SIZES.get(PLUGIN)
 d = display.Display(open(S + '/display.txt').read().strip())
 root = d.screen().root

@@ -7,7 +7,7 @@
 #   python3 tools/uitest/ui.py <plugin> click 333 23 \; shot edit   -> $UITEST_DIR/edit.png
 #   tools/uitest/stop.sh <plugin>
 #
-# <plugin> is the package name: chaldene, isonoe, kspace or taygete. State lives in
+# <plugin> is the package name: ananke, chaldene, isonoe, kspace or taygete. State lives in
 # $UITEST_DIR, by default /tmp/jupiter-uitest/<plugin>.
 #
 # Real pointer injection (xdotool) does not work in the nested session; ui.py sends

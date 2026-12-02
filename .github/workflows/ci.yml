@@ -15,7 +15,7 @@ on:
 env:
   CARGO_TERM_COLOR: always
   # Package name, bundle name (as in bundler.toml) and folder under plugins/ of every plugin.
-  PLUGINS: chaldene:Chaldene:chaldene isonoe:Isonoe:isonoe kspace:K-SPACE:k-space taygete:Taygete:taygete
+  PLUGINS: ananke:Ananke:ananke chaldene:Chaldene:chaldene isonoe:Isonoe:isonoe kspace:K-SPACE:k-space taygete:Taygete:taygete
   # What the Linux build links against: X11, XCB and OpenGL for baseview and the editors, ALSA and
   # JACK for the standalones, and Wayland for rfd's file dialogs (through xdg-desktop-portal).
   LINUX_PACKAGES: >-
@@ -64,11 +64,11 @@ jobs:
 
       - name: Bundle
         if: runner.os != 'macOS'
-        run: cargo xtask bundle -p chaldene -p isonoe -p kspace -p taygete --release --locked
+        run: cargo xtask bundle -p ananke -p chaldene -p isonoe -p kspace -p taygete --release --locked
 
       - name: Bundle (universal)
         if: runner.os == 'macOS'
-        run: cargo xtask bundle-universal -p chaldene -p isonoe -p kspace -p taygete --release --locked
+        run: cargo xtask bundle-universal -p ananke -p chaldene -p isonoe -p kspace -p taygete --release --locked
 
       # Not a Developer ID signature (that needs Apple credentials as secrets), but without any
       # signature at all Apple silicon hosts refuse to load the bundles.

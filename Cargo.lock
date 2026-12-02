@@ -89,6 +89,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ananke"
+version = "0.1.0"
+dependencies = [
+ "crossbeam-channel",
+ "hound",
+ "jupiter-common",
+ "nih_plug",
+ "nih_plug_egui",
+ "parking_lot",
+ "realfft",
+ "serde",
+]
+
+[[package]]
 name = "android-activity"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

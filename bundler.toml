@@ -1,4 +1,7 @@
 # Display names of the bundles that `cargo xtask bundle <package>` writes to target/bundled/.
+[ananke]
+name = "Ananke"
+
 [chaldene]
 name = "Chaldene"
 
